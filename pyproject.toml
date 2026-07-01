@@ -1,21 +1,19 @@
 [project]
 name = "gdp-pdf"
 version = "0.0.0"
-description = "Scaffold for a GDP.pdf benchmark runner"
+description = "GDP.pdf benchmark as an Inspect AI task"
 requires-python = ">=3.11"
 dependencies = [
-    # Pinned on implementation; listed here to make the design concrete.
-    "litellm",
-    # Required by LiteLLM's retry path (num_retries); not always pulled in.
-    "tenacity",
-    "pyyaml",
+    # Inspect handles model calls, retries, concurrency, logging/transcripts,
+    # and resume, so the benchmark is just a dataset + a scorer. The floor
+    # guarantees PDF support via `ContentDocument`.
+    "inspect-ai>=0.3.244",
     # Primary dataset source: surgeai/GDP.pdf (parquet + PDFs via Git LFS).
     "datasets",
     "huggingface-hub",
+    # Local offline task packs are YAML.
+    "pyyaml",
 ]
-
-[project.scripts]
-gdp-pdf = "gdp_pdf.cli:main"
 
 [build-system]
 requires = ["setuptools>=68"]

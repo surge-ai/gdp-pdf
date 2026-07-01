@@ -6,7 +6,11 @@ __pycache__/
 
 # Run outputs and caches
 runs/
+logs/
 pdf_cache/
+
+# Secrets
+.env
 
 # Held-out benchmark data materialized locally (eval-only; never commit)
 task_packs/official_*/

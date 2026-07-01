@@ -1,119 +1,50 @@
-"""Offline smoke tests: no network, no API keys.
+"""Offline smoke tests: no network, no API keys, no model calls.
 
-Exercises everything except the actual model/judge calls (those need provider
-keys): config parsing, YAML task-pack loading, multimodal encoding, JSONL
-round-trip with resume, and benchmark scoring.
+Exercises the two pieces of custom logic that Inspect doesn't provide: loading
+GDP.pdf tasks into `Sample`s (multimodal content + rubric metadata) and the
+tolerant parsing behind the whole-rubric scorer.
 
 Run with: .venv/bin/python tests/test_offline.py
 """
 
 from __future__ import annotations
 
-import tempfile
 from pathlib import Path
 
-from gdp_pdf.config import DatasetSource, load_config
-from gdp_pdf.dataset import load_task_pack, load_tasks
-from gdp_pdf.jsonl_store import append_attempt, append_grade, has_attempt, read_grades
-from gdp_pdf.litellm_client import build_message_content
-from gdp_pdf.rubric_judge import (
-    _normalize_score_entries,
-    _parse_scores,
-    _score_passes,
-    benchmark_score,
-)
-from gdp_pdf.schema import (
-    AttemptRecord,
-    AttemptStatus,
-    GradeRecord,
-    RubricGrade,
-    RubricResult,
-)
+from inspect_ai.model import ContentDocument, ContentText
+
+from gdp_pdf.dataset import load_samples
+from gdp_pdf.scorer import _normalize_score_entries, _parse_scores, _score_passes
 
 REPO = Path(__file__).resolve().parent.parent
 PACK = REPO / "task_packs" / "sample_pdf"
 
 
-def test_load_task_pack() -> None:
-    tasks = {t.id: t for t in load_task_pack(PACK)}
-    assert set(tasks) == {"sample_001", "sample_002"}
-    for task in tasks.values():
-        assert task.prompt.strip()
-        assert len(task.attachments) == 1 and task.attachments[0].exists()
-        assert task.rubrics and all(r.id and r.criterion for r in task.rubrics)
-    assert [r.id for r in tasks["sample_002"].rubrics] == ["r1", "r2", "r3", "r4"]
-    # dispatch via load_tasks(DatasetSource) gives the same result
-    assert {t.id for t in load_tasks(DatasetSource(task_pack=PACK))} == set(tasks)
-
-
-def test_build_message_content() -> None:
-    task = load_task_pack(PACK)[0]
-    content = build_message_content(task.prompt, task.attachments)
-    assert content[0]["type"] == "text"
-    pdf_part = content[1]
-    assert pdf_part["type"] == "file"
-    assert pdf_part["file"]["file_data"].startswith("data:application/pdf;base64,")
-
-
-def test_load_config_offline() -> None:
-    with tempfile.TemporaryDirectory() as tmp:
-        cfg_path = Path(tmp) / "cfg.yaml"
-        cfg_path.write_text(
-            f"""
-dataset:
-  task_pack: {PACK}
-output_dir: {tmp}/runs
-variants:
-  - name: v1
-    model: example-model
-    attempts: 2
-    reasoning_effort: high
-grading:
-  judge_model: gemini-2.5-flash
-"""
-        )
-        cfg = load_config(cfg_path)
-        assert cfg.dataset.task_pack == PACK
-        assert cfg.dataset.hf_repo is None
-        assert cfg.variants[0].attempts == 2
-        assert cfg.variants[0].reasoning_effort == "high"
-
-
-def test_jsonl_roundtrip_and_resume() -> None:
-    with tempfile.TemporaryDirectory() as tmp:
-        out = Path(tmp)
-        rec = AttemptRecord("t1", "v1", "m", 0, AttemptStatus.COMPLETED, response_text="hi")
-        assert not has_attempt(out, "t1", "v1", 0)
-        append_attempt(out, rec)
-        assert has_attempt(out, "t1", "v1", 0)
-        assert not has_attempt(out, "t1", "v1", 1)
-        # a different variant of the same model is a separate run
-        assert not has_attempt(out, "t1", "v2", 0)
-
-
-def test_benchmark_score() -> None:
-    grades = [
-        GradeRecord(
-            "t1", "v1", "m", 0, "judge",
-            rubric_grades=[
-                RubricGrade("r1", RubricResult.PASS),
-                RubricGrade("r2", RubricResult.PASS),
-            ],
-            score=1.0,
-        ),
-        GradeRecord(
-            "t2", "v1", "m", 0, "judge",
-            rubric_grades=[
-                RubricGrade("r1", RubricResult.PASS),
-                RubricGrade("r2", RubricResult.FAIL),
-            ],
-            score=0.5,
-        ),
+def test_load_task_pack_samples() -> None:
+    samples = {s.id: s for s in load_samples(task_pack=str(PACK)).samples}
+    assert set(samples) == {"sample_001", "sample_002"}
+    for sample in samples.values():
+        assert sample.metadata["prompt"].strip()
+        rubrics = sample.metadata["rubrics"]
+        assert rubrics and all(r["id"] and r["criterion"] for r in rubrics)
+    assert [r["id"] for r in samples["sample_002"].metadata["rubrics"]] == [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
     ]
-    score = benchmark_score(grades)
-    assert score.num_tasks == 2
-    assert score.all_pass_rate == 0.5          # 1 of 2 tasks fully passed
-    assert score.mean_criteria_pass_rate == 0.75  # (1.0 + 0.5) / 2
+
+
+def test_sample_multimodal_content() -> None:
+    sample = load_samples(task_pack=str(PACK)).samples[0]
+    content = sample.input[0].content
+    assert isinstance(content[0], ContentText)
+    assert isinstance(content[1], ContentDocument)
+    assert content[1].mime_type == "application/pdf"
+
+
+def test_limit() -> None:
+    assert len(load_samples(task_pack=str(PACK), limit=1).samples) == 1
 
 
 def test_parse_whole_rubric_scores() -> None:
@@ -132,6 +63,9 @@ def test_parse_whole_rubric_scores() -> None:
     fenced = '```json\n[{"criterion_id": "r1", "score": "1", "rationale": "ok"}]\n```'
     assert set(_parse_scores(fenced)) == {"r1"}
 
+    # Malformed output degrades to empty verdicts instead of raising.
+    assert _parse_scores("sorry, I can't help with that") == {}
+
     # A dict keyed by criterion_id (a shape some models emit) is normalized.
     keyed = {"r1": {"score": "1"}, "r2": "0"}
     entries = _normalize_score_entries(keyed)
@@ -148,11 +82,9 @@ def test_score_passes_tolerates_variants() -> None:
 
 
 def _run_all() -> None:
-    test_load_task_pack()
-    test_build_message_content()
-    test_load_config_offline()
-    test_jsonl_roundtrip_and_resume()
-    test_benchmark_score()
+    test_load_task_pack_samples()
+    test_sample_multimodal_content()
+    test_limit()
     test_parse_whole_rubric_scores()
     test_score_passes_tolerates_variants()
     print("all offline tests passed")

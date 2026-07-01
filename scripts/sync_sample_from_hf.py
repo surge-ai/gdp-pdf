@@ -49,7 +49,7 @@ def main() -> None:
     pdf_name = f"{task_id}.pdf"
     shutil.copyfile(src_pdf, out / "attachments" / pdf_name)
 
-    rubrics = [{"id": r.id, "criterion": r.criterion} for r in _rubrics_from_row(row)]
+    rubrics = _rubrics_from_row(row)
     task_doc = {
         "id": task_id,
         "prompt": row["prompt"],

@@ -1,7 +1,5 @@
-"""GDP.pdf benchmark runner scaffold."""
+"""GDP.pdf benchmark implemented as an Inspect AI task."""
 
-__all__ = [
-    "config",
-    "runner",
-    "schema",
-]
+from gdp_pdf.task import gdp_pdf
+
+__all__ = ["gdp_pdf"]
