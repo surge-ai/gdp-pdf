@@ -1,0 +1,22 @@
+[project]
+name = "gdp-pdf"
+version = "0.0.0"
+description = "Scaffold for a GDP.pdf benchmark runner"
+requires-python = ">=3.11"
+dependencies = [
+    # Pinned on implementation; listed here to make the design concrete.
+    "litellm",
+    # Required by LiteLLM's retry path (num_retries); not always pulled in.
+    "tenacity",
+    "pyyaml",
+    # Primary dataset source: surgeai/GDP.pdf (parquet + PDFs via Git LFS).
+    "datasets",
+    "huggingface-hub",
+]
+
+[project.scripts]
+gdp-pdf = "gdp_pdf.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

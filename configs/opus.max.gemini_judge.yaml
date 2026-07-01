@@ -1,0 +1,22 @@
+dataset:
+  # Same tasks as opus.max.yaml; only the judge differs.
+  hf_repo: surgeai/GDP.pdf
+  split: test
+
+# Separate dir so Gemini grades don't clobber the Opus-judged grades.
+output_dir: ./runs/opus_max_gemini_judge
+resume: true
+max_workers: 8
+
+variants:
+  - name: opus48_max
+    model: anthropic/claude-opus-4-8
+    attempts: 1
+    extra:
+      thinking:
+        type: adaptive
+      output_config:
+        effort: high
+
+grading:
+  judge_model: gemini/gemini-3.1-pro-preview

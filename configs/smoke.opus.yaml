@@ -1,0 +1,16 @@
+dataset:
+  # Offline synthetic sample pack (no held-out data, no network).
+  task_pack: ./task_packs/sample_pdf
+
+output_dir: ./runs/smoke_opus
+resume: true
+max_workers: 2
+
+variants:
+  - name: opus48
+    model: anthropic/claude-opus-4-8
+    attempts: 1
+
+grading:
+  # Reuse the same provider so only ANTHROPIC_API_KEY is needed for the smoke test.
+  judge_model: anthropic/claude-opus-4-8
