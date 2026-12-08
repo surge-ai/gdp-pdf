@@ -1,25 +1,22 @@
 [project]
-name = "gdp-pdf"
+name = "gdp-pdf-harness"
 version = "0.1.0"
-description = "GDP.pdf benchmark as an Inspect AI task"
+description = "Harbor harness for the GDP.pdf document benchmark."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
-    # Inspect handles model calls, retries, concurrency, logging/transcripts,
-    # and resume, so the benchmark is just a dataset + a scorer. The floor
-    # guarantees PDF support via `ContentDocument`.
-    "inspect-ai>=0.3.244",
-    # Provider SDKs for the models/judges referenced in the README.
-    "anthropic",
-    "google-genai",
-    "openai",
-    # Primary dataset source: surgeai/GDP.pdf (parquet + PDFs via Git LFS).
-    "datasets",
-    "huggingface-hub",
-    # Local offline task packs are YAML.
-    "pyyaml",
+    # Host-side harness runner.
+    # The adapter depends on this Harbor version's installed-agent interface.
+    "harbor==0.25.0",
+    # Package with HarborInstalledAgent implementation. In-tree source.
+    "harbor-agents",
+    # The agent loop; this checkout is the source uploaded into task containers.
+    "agent-harness",
 ]
 
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+harbor-agents = { path = "harbor-agents", editable = true }
+agent-harness = { path = "agent-harness", editable = true }

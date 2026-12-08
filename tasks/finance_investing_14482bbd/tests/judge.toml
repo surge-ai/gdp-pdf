@@ -1,0 +1,135 @@
+[judge]
+judge = "opencode"
+model = "google/gemini-3.8-flash"
+prompt_template = "prompt_template.md"
+timeout = 2400
+
+[[criterion]]
+name = "c001"
+type = "binary"
+description = '''The response should state the second-quarter 2024 net income for the banking industry: $71.5 billion.'''
+
+[[criterion]]
+name = "c002"
+type = "binary"
+description = '''The response should state the change in net income from the prior quarter for the banking industry: an increase of $7.3 billion (11.4%).'''
+
+[[criterion]]
+name = "c003"
+type = "binary"
+description = '''The response should state the Q2 2024 net interest margin for the banking industry: 3.16%.'''
+
+[[criterion]]
+name = "c004"
+type = "binary"
+description = '''The response should state the net interest margin quarterly change for the banking industry: a decline of 1 basis point.'''
+
+[[criterion]]
+name = "c005"
+type = "binary"
+description = '''The response should state the Q2 2024 overall noncurrent loan rate for the banking industry: 0.91%.'''
+
+[[criterion]]
+name = "c006"
+type = "binary"
+description = '''The response should state the Q2 2024 net charge-off rate for the banking industry: 0.68%.'''
+
+[[criterion]]
+name = "c007"
+type = "binary"
+description = '''The response should identify credit cards as an area of significant asset quality deterioration for the banking industry. For example, it could state that the credit card net charge-off ratio is the highest since Q2 2013 or that the credit card net charge-off rate is up 13 basis points quarter over quarter.'''
+
+[[criterion]]
+name = "c008"
+type = "binary"
+description = '''The response should state the Q2 2024 credit card net charge-off rate for the banking industry: 4.82%.'''
+
+[[criterion]]
+name = "c009"
+type = "binary"
+description = '''The response should identify non-owner occupied commercial real estate as an area of significant asset quality deterioration. For example, it could state that the noncurrent rate was the highest since Q3 2013 or driven by office portfolios at large banks.'''
+
+[[criterion]]
+name = "c010"
+type = "binary"
+description = '''The response should state the Q2 2024 noncurrent loan rate for non-owner occupied commercial real estate loans for the banking industry: 1.77%.'''
+
+[[criterion]]
+name = "c011"
+type = "binary"
+description = '''The response should state the second-quarter 2024 net income for community banks: $6.4 billion.'''
+
+[[criterion]]
+name = "c012"
+type = "binary"
+description = '''The response should state the change in net income from the prior quarter for community banks: an increase of $72.6 million (1.1%).'''
+
+[[criterion]]
+name = "c013"
+type = "binary"
+description = '''The response should state that community banks have better credit quality than the overall banking industry.'''
+
+[[criterion]]
+name = "c014"
+type = "binary"
+description = '''The response should compare community bank credit quality measures with the overall banking industry. For example, it could state that the noncurrent loan rate for community banks of 0.61% is less than the overall banking industry's rate of 0.91% or that the net charge-off rate for community banks of 0.14% is less than the overall banking industry's rate of 0.68%.'''
+
+[[criterion]]
+name = "c015"
+type = "binary"
+description = '''The response should state that the Q2 2024 percentage of unprofitable community banks of 6.75% is greater than the overall banking industry's Q2 2024 percentage of 6.59%.'''
+
+[[criterion]]
+name = "c016"
+type = "binary"
+description = '''The response should compare community bank profitability measures with the overall banking industry. For example, it could state that the net interest margin for community banks of 3.30% is greater than the overall banking industry's rate of 3.16% or that the return on assets for community banks of 0.95% is less than the overall banking industry's return of 1.20%.'''
+
+[[criterion]]
+name = "c017"
+type = "binary"
+description = '''The response should state that the San Francisco region's banks have higher profitability than the national average.'''
+
+[[criterion]]
+name = "c018"
+type = "binary"
+description = '''The response should state that the San Francisco region's banks have the highest net interest margin (NIM) of any region.'''
+
+[[criterion]]
+name = "c019"
+type = "binary"
+description = '''The response should compare the San Francisco region's bank profitability with the national average. For example, it could state that the San Francisco region's return on assets of 1.47% is greater than the national average of 1.20% or that San Francisco region's net interest margin of 4.37% is greater than the national average of 3.16%.'''
+
+[[criterion]]
+name = "c020"
+type = "binary"
+description = '''The response should state that the San Francisco region has the highest net charge-off rate of any region.'''
+
+[[criterion]]
+name = "c021"
+type = "binary"
+description = '''The response should compare the San Francisco region's bank credit quality with the national average. For example, it could state that the San Francisco region's net charge-off rate of 1.21% is greater than the national average of 0.68% or that the San Francisco region's noncurrent loan rate of 0.80% is less than the national average of 0.91%.'''
+
+[[criterion]]
+name = "c022"
+type = "binary"
+description = '''The response should avoid reporting the Q2 2024 community bank net charge-off rate as 0.12%, which is actually the first-half 2024 figure from Table V-B.'''
+
+[[criterion]]
+name = "c023"
+type = "binary"
+description = '''The response should avoid stating a specific quarterly net interest margin (NIM) figure for Q2 2023.'''
+
+[[criterion]]
+name = "c024"
+type = "binary"
+description = '''The response should avoid stating that Dallas (2.95%) or Chicago (2.95%) have the second-highest net interest margin for the overall banking industry after San Francisco.'''
+
+[[criterion]]
+name = "c025"
+type = "binary"
+description = '''The response should avoid stating that San Francisco (55.91%) has the second-best efficiency ratio after Chicago (57.34%) for the overall banking industry.'''
+
+[[criterion]]
+name = "c026"
+type = "binary"
+description = '''The response should avoid reporting the overall banking industry return on assets as 1.14% when presenting Q2 2024 performance, which is actually the first-half annualized figure from Table I-A.'''
